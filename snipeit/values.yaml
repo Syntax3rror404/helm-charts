@@ -221,6 +221,19 @@ volumeMounts:
     mountPath: "/var/www/html/storage/app/backups"
     subPath: "backups"
 
+# Additional volumes and volumeMounts
+# Example:
+# extraVolumes:
+#   - name: my-config
+#     configMap:
+#       name: my-config
+# extraVolumeMounts:
+#   - name: my-config
+#     mountPath: /etc/my-config
+#     readOnly: true
+extraVolumes: []
+extraVolumeMounts: []
+
 nodeSelector: {}
 
 tolerations: []

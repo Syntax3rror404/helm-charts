@@ -133,6 +133,9 @@ spec:
             - name: custom-startup
               mountPath: /custom-startup
             {{- end }}
+            {{- with .Values.extraVolumeMounts }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}
@@ -145,14 +148,19 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- if .Values.snipeit.entrypointOverride.enabled }}
+      {{- if or .Values.snipeit.entrypointOverride.enabled .Values.extraVolumes }}
       volumes:
         - emptyDir: {}
           name: logs
+        {{- if .Values.snipeit.entrypointOverride.enabled }}
         - name: custom-startup
           configMap:
             name: {{ include "snipeit.fullname" . }}-entrypoint-override
             defaultMode: 0755
+        {{- end }}
+        {{- with .Values.extraVolumes }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
       {{- end }}
   volumeClaimTemplates:
     - metadata:
