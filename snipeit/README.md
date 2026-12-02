@@ -91,6 +91,8 @@ kubectl delete ns snipeit
 | `snipeit.persistence.size` | `2Gi` | Persistent volume size |
 | `snipeit.persistence.storageClass` | `longhorn` | Storage class for PVC |
 | `replicaCount` | `1` | Number of replicas |
+| `extraVolumes` | `[]` | Additional volumes added to the StatefulSet pod |
+| `extraVolumeMounts` | `[]` | Additional volumeMounts added to the Snipe-IT container |
 
 ### Service Account
 
