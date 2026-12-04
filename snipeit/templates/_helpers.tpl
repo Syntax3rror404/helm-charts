@@ -60,3 +60,18 @@ Create the name of the service account to use
 {{- default "default" .Values.serviceAccount.name }}
 {{- end }}
 {{- end }}
+
+{{/*
+Render a probe. Snipe-IT >= 8.8.4 enables Laravel's TrustHosts globally, which
+rejects requests whose Host header doesn't match APP_URL with 400 — including
+kubelet probes, which send the pod IP. httpGet probes without explicit
+httpHeaders therefore get a Host header derived from snipeit.config.url.
+*/}}
+{{- define "snipeit.probe" -}}
+{{- $probe := deepCopy .probe -}}
+{{- if and $probe.httpGet (not $probe.httpGet.httpHeaders) -}}
+{{- $host := (urlParse .root.Values.snipeit.config.url).host -}}
+{{- $_ := set $probe.httpGet "httpHeaders" (list (dict "name" "Host" "value" $host)) -}}
+{{- end -}}
+{{- toYaml $probe -}}
+{{- end }}
