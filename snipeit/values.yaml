@@ -140,7 +140,8 @@ podSecurityContext:
   runAsUser: 100
   runAsGroup: 101
   fsGroup: 101
-  fsGroupChangePolicy: "Always"
+  # Set the rights of the files only when needed, not on every start
+  fsGroupChangePolicy: OnRootMismatch
   runAsNonRoot: true
   seccompProfile:
     type: RuntimeDefault

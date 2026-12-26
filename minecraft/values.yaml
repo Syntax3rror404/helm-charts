@@ -87,6 +87,8 @@ securityContext:
     runAsUser: 1000
     runAsGroup: 1000
     fsGroup: 1000
+    # Set the rights of the files only when needed, not on every start
+    fsGroupChangePolicy: OnRootMismatch
     seccompProfile:
       type: RuntimeDefault
   container:
