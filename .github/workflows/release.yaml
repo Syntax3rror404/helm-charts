@@ -40,7 +40,6 @@ jobs:
         id: package
         run: |
           new_packages=()
-          new_tgz=()
           for chart_dir in */; do
             [ -f "${chart_dir}Chart.yaml" ] || continue
             chart_name=$(grep '^name:' "${chart_dir}Chart.yaml" | awk '{print $2}')
@@ -50,7 +49,6 @@ jobs:
               echo "Packaging ${chart_name}-${chart_version}..."
               helm package "$chart_dir" -d charts/
               new_packages+=("${chart_name}-${chart_version}")
-              new_tgz+=("$tgz")
             fi
           done
 
@@ -63,7 +61,6 @@ jobs:
             git commit -m "Publishing chart packages: $(IFS=', '; echo "${new_packages[*]}")"
             git push
             echo "changed=$(IFS=','; echo "${new_packages[*]}")" >> "$GITHUB_OUTPUT"
-            echo "new_tgz=$(IFS=','; echo "${new_tgz[*]}")" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create GitHub Releases
@@ -84,29 +81,35 @@ jobs:
           done
 
       - name: Login to GHCR
-        if: steps.package.outputs.changed != '' || vars.OCI_FULL_SYNC == 'true'
         uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Push to OCI (new charts only)
-        if: steps.package.outputs.changed != '' && vars.OCI_FULL_SYNC != 'true'
+      # Looks at the current version of every chart, not only at the new ones,
+      # so that the next run makes up for an upload that failed
+      - name: Push to OCI
+        if: vars.OCI_FULL_SYNC != 'true'
         env:
           OWNER: ${{ github.repository_owner }}
         run: |
           REGISTRY="oci://ghcr.io/${OWNER,,}/helm-charts"
-          for tgz in $(echo "${{ steps.package.outputs.new_tgz }}" | tr ',' ' '); do
-            filename=$(basename "$tgz" .tgz)
-            chart_name=$(echo "$filename" | sed 's/-[0-9].*//')
-            chart_version=$(echo "$filename" | sed 's/.*-\([0-9].*\)/\1/')
+          for chart_dir in */; do
+            [ -f "${chart_dir}Chart.yaml" ] || continue
+            chart_name=$(grep '^name:' "${chart_dir}Chart.yaml" | awk '{print $2}')
+            chart_version=$(grep '^version:' "${chart_dir}Chart.yaml" | awk '{print $2}')
             if helm show chart "${REGISTRY}/${chart_name}" --version "$chart_version" &>/dev/null; then
               echo "Skip ${chart_name}:${chart_version} (already in registry)"
               continue
             fi
-            echo "Pushing ${chart_name}:${chart_version}"
-            helm push "$tgz" "${REGISTRY}"
+            # GHCR sometimes answers "not found" while it stores a new version
+            for try in 1 2 3; do
+              echo "Pushing ${chart_name}:${chart_version} (try ${try})"
+              helm push "charts/${chart_name}-${chart_version}.tgz" "${REGISTRY}" && break
+              [ "$try" -lt 3 ] || exit 1
+              sleep 10
+            done
           done
 
       - name: Push to OCI (full sync)
