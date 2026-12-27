@@ -15,6 +15,9 @@ spec:
       {{- include "teamspeak.selectorLabels" . | nindent 6 }}
   template:
     metadata:
+      annotations:
+        # Restarts the pod when the password changes. Shortened, so that it gives nothing away
+        checksum/db: {{ .Values.mariadbOperator.password | toString | sha256sum | trunc 8 | quote }}
       labels:
         {{- include "teamspeak.selectorLabels" . | nindent 8 }}
     spec:
@@ -46,7 +49,10 @@ spec:
             - name: TS3SERVER_DB_USER
               value: "{{ .Values.mariadbOperator.username }}"
             - name: TS3SERVER_DB_PASSWORD
-              value: "{{ .Values.mariadbOperator.password }}"
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "teamspeak.fullname" . }}-db
+                  key: password
             - name: TS3SERVER_DB_NAME
               value: "{{ .Values.mariadbOperator.database }}"
             - name: TS3SERVER_DB_WAITUNTILREADY

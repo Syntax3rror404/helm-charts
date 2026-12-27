@@ -19,10 +19,14 @@ spec:
     {{- end }}
   template:
     metadata:
-      {{- if or .Values.podAnnotations .Values.snipeit.entrypointOverride.enabled }}
+      {{- if or .Values.podAnnotations .Values.snipeit.entrypointOverride.enabled .Values.mariadbOperator.enabled }}
       annotations:
         {{- if .Values.snipeit.entrypointOverride.enabled }}
         checksum/entrypoint: {{ (include (print $.Template.BasePath "/entrypoint-override.yaml") . | fromYaml).data | toJson | sha256sum }}
+        {{- end }}
+        {{- if .Values.mariadbOperator.enabled }}
+        # Restarts the pod when the password changes. Shortened, so that it gives nothing away
+        checksum/db: {{ .Values.mariadbOperator.password | toString | sha256sum | trunc 8 | quote }}
         {{- end }}
         {{- with .Values.podAnnotations }}
         {{- toYaml . | nindent 8 }}
@@ -77,7 +81,10 @@ spec:
             - name: DB_USERNAME
               value: "{{- .Values.mariadbOperator.username }}"
             - name: DB_PASSWORD
-              value: "{{- .Values.mariadbOperator.password }}"
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "snipeit.fullname" . }}-db
+                  key: password
             - name: DB_DATABASE
               value: "{{- .Values.mariadbOperator.database }}"
               # host = servicename.namespace.svc

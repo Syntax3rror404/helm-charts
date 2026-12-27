@@ -122,7 +122,7 @@ For an existing ServiceAccount, manage its annotations outside this chart.
 | `mariadbOperator.enabled` | `false` | Enable MariaDB Operator integration |
 | `mariadbOperator.database` | `snipeit` | Database name to create |
 | `mariadbOperator.username` | `snipeit` | Database username to create |
-| `mariadbOperator.password` | `snipeitdbsecret` | Database password |
+| `mariadbOperator.password` | `snipeitdbsecret` | Database password, stored in the Secret `<fullname>-db` |
 | `mariadbOperator.storageClass` | `longhorn` | Storage class for MariaDB |
 | `mariadbOperator.useExisting.enabled` | `false` | Use existing MariaDB instance |
 | `mariadbOperator.useExisting.namespace` | - | Namespace of existing MariaDB |

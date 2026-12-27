@@ -69,7 +69,7 @@ metadata:
   namespace: {{ if .Values.mariadbOperator.useExisting.enabled }}{{ .Values.mariadbOperator.useExisting.namespace }}{{ else }}{{ .Release.Namespace }}{{ end }}
 type: Opaque
 stringData:
-  password: "{{ .Values.mariadbOperator.password }}"
+  password: {{ .Values.mariadbOperator.password | quote }}
 ---
 apiVersion: k8s.mariadb.com/v1alpha1
 kind: Grant

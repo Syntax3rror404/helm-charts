@@ -97,7 +97,7 @@ kubectl delete ns teamspeak
 | `mariadbOperator.enabled` | `false` | Enable MariaDB Operator integration |
 | `mariadbOperator.database` | `teamspeak` | Database name to create |
 | `mariadbOperator.username` | `teamspeak` | Database username to create |
-| `mariadbOperator.password` | `teamspeaksecret` | Database password |
+| `mariadbOperator.password` | `teamspeaksecret` | Database password, stored in the Secret `<fullname>-db` |
 | `mariadbOperator.storageClass` | `longhorn` | Storage class for MariaDB |
 | `mariadbOperator.useExisting.enabled` | `false` | Use existing MariaDB instance |
 | `mariadbOperator.useExisting.namespace` | - | Namespace of existing MariaDB |
