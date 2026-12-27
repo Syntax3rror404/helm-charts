@@ -1,22 +1,32 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "packageRules": [
+  "customManagers": [
     {
-      "matchUpdateTypes": ["major"],
-      "enabled": true
-    },
-    {
-      "matchManagers": ["helm-values", "regex"],
-      "bumpVersion": "patch"
-    }
-  ],
-  "regexManagers": [
-    {
-      "fileMatch": ["Chart\\.yaml$"],
+      "description": "appVersion in Chart.yaml, with the comment behind it",
+      "customType": "regex",
+      "managerFilePatterns": ["/Chart\\.yaml$/"],
       "matchStrings": [
         "appVersion: \"?(?<currentValue>[^\"\\s]+)\"?\\s*# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)(\\s+extractVersion=(?<extractVersion>\\S+))?"
-      ],
-      "datasourceTemplate": "{{datasource}}"
+      ]
+    },
+    {
+      "description": "Image tags in values.yaml that Renovate does not find by itself, with the comment above them",
+      "customType": "regex",
+      "managerFilePatterns": ["/values\\.yaml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+tag: \"?(?<currentValue>[^\"\\s]+)"
+      ]
+    }
+  ],
+  "packageRules": [
+    {
+      "matchManagers": ["helm-values", "custom.regex"],
+      "bumpVersion": "patch"
+    },
+    {
+      "description": "Java tags look like 25.0.5_8-jre-alpine-3.23, Renovate cannot read them without this",
+      "matchPackageNames": ["docker.io/eclipse-temurin"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)_(?<build>\\d+)-(?<compatibility>.+)$"
     }
   ]
 }
